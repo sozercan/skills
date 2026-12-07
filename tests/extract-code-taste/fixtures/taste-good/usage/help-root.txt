@@ -1,0 +1,11 @@
+# Help · root
+$ quill --help
+Quill tends gadgets.
+
+Usage:
+  quill [command]
+
+Available Commands:
+  gadget      Tend gadgets
+  version     Print the version
+[exit 0 · stdout]

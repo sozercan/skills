@@ -4,12 +4,13 @@ TEST_PATTERN ?=
 
 .PHONY: lint test test-integration \
 	autoreview-lint autoreview-test \
+	extract-code-taste-lint extract-code-taste-test \
 	kindctl-lint kindctl-test kindctl-test-integration \
 	pr-closeout-lint
 
-lint: autoreview-lint kindctl-lint pr-closeout-lint
+lint: autoreview-lint extract-code-taste-lint kindctl-lint pr-closeout-lint
 
-test: autoreview-test kindctl-test
+test: autoreview-test extract-code-taste-test kindctl-test
 
 test-integration: kindctl-test-integration
 
@@ -21,6 +22,15 @@ autoreview-lint:
 autoreview-test: autoreview-lint
 	$(PYTHON) skills/autoreview/scripts/autoreview --help >/dev/null
 	$(PYTHON) -m unittest skills/autoreview/tests/test_downstream_overrides.py
+
+extract-code-taste-lint:
+	$(PYTHON) -m py_compile \
+		skills/extract-code-taste/scripts/measure.py \
+		tests/extract-code-taste/test_measure.py
+
+extract-code-taste-test: extract-code-taste-lint
+	$(PYTHON) skills/extract-code-taste/scripts/measure.py --help >/dev/null
+	$(PYTHON) -m unittest tests/extract-code-taste/test_measure.py
 
 kindctl-lint:
 	bash -n skills/kindctl/scripts/kindctl

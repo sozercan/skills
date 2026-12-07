@@ -1,0 +1,12 @@
+# Signature · spec and status
+apiVersion: quill.example.org/v1
+kind: Gadget
+metadata:
+  name: beta
+spec:
+  restartPolicy: Always
+status:
+  conditions:
+  - type: Ready
+    status: "True"
+    reason: Reconciled

@@ -1,0 +1,7 @@
+# Lists · named items
+spec:
+  ports:
+  - name: http
+    containerPort: 8080
+  - name: admin
+    containerPort: 8443

@@ -1,0 +1,8 @@
+# Application · sprocket
+apiVersion: quill.example.org/v1
+kind: Sprocket
+metadata:
+  name: gamma
+spec:
+  spinPolicy: OnDemand
+  interval: 10s

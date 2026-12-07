@@ -1,0 +1,27 @@
+apiVersion: brisk.example.com/v1
+kind: Widget
+metadata:
+  name: demo
+spec:
+  pullPolicy: IfNotPresent
+  restartPolicy: Always
+  timeout: 30s
+  ports:
+  - name: http
+    containerPort: 8080
+  - name: metrics
+    containerPort: 9090
+  backends:
+  - name: primary
+    weight: 80
+---
+apiVersion: brisk.example.com/v1
+kind: Widget
+metadata:
+  name: second
+spec:
+  pullPolicy: IfNotPresent
+  restartPolicy: Always
+  ports:
+  - name: grpc
+    containerPort: 9000

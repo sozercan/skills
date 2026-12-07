@@ -1,0 +1,4 @@
+interface:
+  display_name: "Extract Code Taste"
+  short_description: "Capture CLI, YAML/API and architecture taste as rules and examples"
+  default_prompt: "Use $extract-code-taste to measure the taste of <cli or repo> and write it to taste/<slug>."

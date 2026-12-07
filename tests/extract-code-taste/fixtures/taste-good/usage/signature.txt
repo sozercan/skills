@@ -1,0 +1,8 @@
+# Signature · list then delete
+$ quill gadget list
+NAME    AGE
+alpha   3m
+[exit 0 · stdout]
+$ quill gadget delete alpha
+error: refusing: confirmation required (pass --yes)
+[exit 1 · stderr]

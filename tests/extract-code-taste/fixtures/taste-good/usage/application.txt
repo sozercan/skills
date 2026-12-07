@@ -1,0 +1,4 @@
+# Application · sprocket list, empty state
+$ quill sprocket list
+No sprockets yet. Create one with 'quill sprocket create NAME'.
+[exit 0 · stdout]

@@ -1,0 +1,8 @@
+# Resource · gadget
+apiVersion: quill.example.org/v1
+kind: Gadget
+metadata:
+  name: alpha
+spec:
+  pullPolicy: IfNotPresent
+  timeout: 45s

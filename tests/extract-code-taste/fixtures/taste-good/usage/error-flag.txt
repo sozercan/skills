@@ -1,0 +1,5 @@
+# Error · unknown flag
+$ quill gadget list --frob
+error: unknown flag: --frob
+Run 'quill --help' for usage.
+[exit 2 · stderr]
