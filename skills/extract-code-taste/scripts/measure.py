@@ -1116,7 +1116,7 @@ def go_digest(repo: Path, sources: dict) -> dict:
 def history(repo: Path, n: int) -> dict:
     fmt = "%x1e%H%x1f%s%x1f%(trailers:key=Signed-off-by,valueonly,separator=%x2C)"
     try:
-        res = subprocess.run([*GIT, "-C", str(repo), "log", "--no-merges", "--no-show-signature", f"-n{n}", "--name-only", f"--format={fmt}"],
+        res = subprocess.run([*GIT, "-C", str(repo), "log", "--no-merges", "--no-renames", "--no-show-signature", f"-n{n}", "--name-only", f"--format={fmt}"],
                              capture_output=True, check=True, env=GIT_ENV)
     except (OSError, subprocess.CalledProcessError):
         return {"commits": 0}
