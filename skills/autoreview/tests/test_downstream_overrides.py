@@ -222,7 +222,7 @@ class DownstreamOverrideTests(unittest.TestCase):
             repo.mkdir()
             self.assertEqual(
                 self.project_trust_flag(repo),
-                f'projects={{{json.dumps(str(repo))}={{trust_level="untrusted"}}}}',
+                f'projects={{{AUTOREVIEW.toml_string(str(repo))}={{trust_level="untrusted"}}}}',
             )
 
     @unittest.skipUnless(shutil.which("codex"), "codex CLI not installed")
