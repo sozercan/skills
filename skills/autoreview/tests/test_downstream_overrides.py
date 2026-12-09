@@ -227,12 +227,14 @@ class DownstreamOverrideTests(unittest.TestCase):
 
     @unittest.skipUnless(shutil.which("codex"), "codex CLI not installed")
     def test_codex_accepts_project_trust_override_for_dotted_path(self) -> None:
+        codex = shutil.which("codex")
+        assert codex is not None
         with tempfile.TemporaryDirectory(prefix="autoreview.dotted.") as tempdir:
             root = Path(tempdir).resolve()
             home = root / "codex-home"
             home.mkdir()
             result = subprocess.run(
-                ["codex", "-c", self.project_trust_flag(root), "features", "list"],
+                [codex, "-c", self.project_trust_flag(root), "features", "list"],
                 cwd=root,
                 env={**os.environ, "CODEX_HOME": str(home)},
                 capture_output=True,
