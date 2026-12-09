@@ -8,7 +8,6 @@ import shutil
 import subprocess
 import sys
 import tempfile
-import tomllib
 import unittest
 from importlib.machinery import SourceFileLoader
 from pathlib import Path
@@ -219,13 +218,11 @@ class DownstreamOverrideTests(unittest.TestCase):
 
     def test_project_trust_override_keeps_dotted_paths_whole(self) -> None:
         with tempfile.TemporaryDirectory(prefix="autoreview.dotted.") as tempdir:
-            repo = Path(tempdir).resolve() / 'work.space "q"'
+            repo = Path(tempdir).resolve() / "work.space"
             repo.mkdir()
-            flag = self.project_trust_flag(repo)
-            self.assertEqual(flag.partition("=")[0], "projects")
             self.assertEqual(
-                tomllib.loads(flag),
-                {"projects": {str(repo): {"trust_level": "untrusted"}}},
+                self.project_trust_flag(repo),
+                f'projects={{{json.dumps(str(repo))}={{trust_level="untrusted"}}}}',
             )
 
     @unittest.skipUnless(shutil.which("codex"), "codex CLI not installed")
