@@ -189,8 +189,9 @@ outside it: reviewer findings occur after transmission.
 ### Reviewer isolation
 
 On macOS, Codex preflight rejects shared `/tmp` and `/var/tmp` roots, including
-`/private` aliases. Unset shared `TMPDIR`/`TMP`/`TEMP` overrides to use the private
-temporary directory. Reviewer tools cannot access shared scratch or write there.
+`/private` aliases. Point `TMPDIR`/`TMP`/`TEMP` at a private directory such as
+`$(getconf DARWIN_USER_TEMP_DIR)`; unsetting them makes Python fall back to `/tmp`.
+Reviewer tools cannot access shared scratch or write there.
 Other engines/platforms retain their normal isolation.
 
 Do not edit captured inputs during review; sources are verified before sending

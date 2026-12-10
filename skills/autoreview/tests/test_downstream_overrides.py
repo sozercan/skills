@@ -4,6 +4,7 @@ from __future__ import annotations
 import importlib.util
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -207,6 +208,40 @@ class DownstreamOverrideTests(unittest.TestCase):
                 AUTOREVIEW.load_codex_inference_route(
                     repo, (), hostname="api.example.com"
                 )
+
+
+    def project_trust_flag(self, repo: Path) -> str:
+        flags = AUTOREVIEW.codex_config_isolation_flags(repo, repo / "runtime")
+        trust = [flag for flag in flags if flag.startswith("projects")]
+        self.assertEqual(len(trust), 1)
+        return trust[0]
+
+    def test_project_trust_override_keeps_dotted_paths_whole(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="autoreview.dotted.") as tempdir:
+            repo = Path(tempdir).resolve() / "work.space"
+            repo.mkdir()
+            self.assertEqual(
+                self.project_trust_flag(repo),
+                f'projects={{{AUTOREVIEW.toml_string(str(repo))}={{trust_level="untrusted"}}}}',
+            )
+
+    @unittest.skipUnless(shutil.which("codex"), "codex CLI not installed")
+    def test_codex_accepts_project_trust_override_for_dotted_path(self) -> None:
+        codex = shutil.which("codex")
+        assert codex is not None
+        with tempfile.TemporaryDirectory(prefix="autoreview.dotted.") as tempdir:
+            root = Path(tempdir).resolve()
+            home = root / "codex-home"
+            home.mkdir()
+            result = subprocess.run(
+                [codex, "-c", self.project_trust_flag(root), "features", "list"],
+                cwd=root,
+                env={**os.environ, "CODEX_HOME": str(home)},
+                capture_output=True,
+                text=True,
+                timeout=60,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
 
 
 if __name__ == "__main__":
