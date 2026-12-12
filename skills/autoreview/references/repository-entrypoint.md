@@ -14,6 +14,8 @@ description: Structured code review through the shared sozercan/skills installat
 
 - Skill missing: reuse or clone `https://github.com/sozercan/skills`;
   run `python3 scripts/install-skills autoreview` from checkout.
+- Installed link present but `SKILL.md` missing (moved or deleted checkout):
+  rerun with `--force` to replace that link; the installer otherwise skips it.
 - Windows: use `python`. Symlinks unavailable: `--mode copy` available.
 - Can't install: report the review as unavailable; don't skip it silently.
 
