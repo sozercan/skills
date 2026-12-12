@@ -217,8 +217,9 @@ kindctl_registry_init_unlocked() {
 KINDCTL_LOCK_DIR=""
 kindctl_release_lock() {
   if [ -n "${KINDCTL_LOCK_DIR:-}" ] && [ -d "$KINDCTL_LOCK_DIR" ]; then
-    [ -z "${KINDCTL_TRACE:-}" ] || printf '%s %s release\n' "$(date +%s.%N)" "$$" >> "$KINDCTL_TRACE"
-    rmdir "$KINDCTL_LOCK_DIR" 2>/dev/null || true
+    [ -z "${KINDCTL_TRACE:-}" ] || printf '%s %s release ino=%s\n' "$(date +%s.%N)" "$$" "$(ls -di "$KINDCTL_LOCK_DIR" 2>&1)" >> "$KINDCTL_TRACE"
+    local _rc=0; rmdir "$KINDCTL_LOCK_DIR" 2>>"${KINDCTL_TRACE:-/dev/null}" || _rc=$?
+    [ -z "${KINDCTL_TRACE:-}" ] || printf '%s %s rmdir rc=%s\n' "$(date +%s.%N)" "$$" "$_rc" >> "$KINDCTL_TRACE"
     KINDCTL_LOCK_DIR=""
   fi
 }
@@ -230,7 +231,7 @@ kindctl_acquire_lock() {
   lock="$store/.lock"
   attempts=0
   max_attempts="${KINDCTL_LOCK_ATTEMPTS:-1200}"
-  while ! mkdir "$lock" 2>/dev/null; do
+  while ! mkdir "$lock" 2>>"${KINDCTL_TRACE:-/dev/null}"; do
     attempts=$((attempts + 1))
     if [ "$attempts" -ge "$max_attempts" ]; then
       kindctl_die "timed out waiting for registry lock: $lock"
@@ -238,7 +239,7 @@ kindctl_acquire_lock() {
     sleep 0.05
   done
   KINDCTL_LOCK_DIR="$lock"
-  [ -z "${KINDCTL_TRACE:-}" ] || printf '%s %s acquire attempts=%s\n' "$(date +%s.%N)" "$$" "$attempts" >> "$KINDCTL_TRACE"
+  [ -z "${KINDCTL_TRACE:-}" ] || printf '%s %s acquire attempts=%s ino=%s\n' "$(date +%s.%N)" "$$" "$attempts" "$(ls -di "$lock" 2>&1)" >> "$KINDCTL_TRACE"
   trap kindctl_release_lock EXIT INT TERM
 }
 
