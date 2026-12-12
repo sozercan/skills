@@ -3,15 +3,22 @@ PYTHON ?= python3
 TEST_PATTERN ?=
 
 .PHONY: lint test test-integration \
+	install-skills-lint install-skills-test \
 	autoreview-lint autoreview-test \
 	kindctl-lint kindctl-test kindctl-test-integration \
 	pr-closeout-lint
 
-lint: autoreview-lint kindctl-lint pr-closeout-lint
+lint: install-skills-lint autoreview-lint kindctl-lint pr-closeout-lint
 
-test: autoreview-test kindctl-test
+test: install-skills-test autoreview-test kindctl-test
 
 test-integration: kindctl-test-integration
+
+install-skills-lint:
+	$(PYTHON) -m py_compile scripts/install-skills scripts/install-skills.test.py
+
+install-skills-test: install-skills-lint
+	$(PYTHON) scripts/install-skills.test.py
 
 autoreview-lint:
 	$(PYTHON) -m py_compile \
