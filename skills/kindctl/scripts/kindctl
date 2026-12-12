@@ -214,11 +214,11 @@ kindctl_registry_init_unlocked() {
   chmod 600 "$reg" 2>/dev/null || true
 }
 
-KINDCTL_LOCK_DIR=""
+KINDCTL_LOCK_FILE=""
 kindctl_release_lock() {
-  if [ -n "${KINDCTL_LOCK_DIR:-}" ] && [ -d "$KINDCTL_LOCK_DIR" ]; then
-    rmdir "$KINDCTL_LOCK_DIR" 2>/dev/null || true
-    KINDCTL_LOCK_DIR=""
+  if [ -n "${KINDCTL_LOCK_FILE:-}" ]; then
+    rm -f -- "$KINDCTL_LOCK_FILE"
+    KINDCTL_LOCK_FILE=""
   fi
 }
 
@@ -229,14 +229,14 @@ kindctl_acquire_lock() {
   lock="$store/.lock"
   attempts=0
   max_attempts="${KINDCTL_LOCK_ATTEMPTS:-1200}"
-  while ! mkdir "$lock" 2>/dev/null; do
+  while ! (set -C; : > "$lock") 2>/dev/null; do
     attempts=$((attempts + 1))
     if [ "$attempts" -ge "$max_attempts" ]; then
       kindctl_die "timed out waiting for registry lock: $lock"
     fi
     sleep 0.05
   done
-  KINDCTL_LOCK_DIR="$lock"
+  KINDCTL_LOCK_FILE="$lock"
   trap kindctl_release_lock EXIT INT TERM
 }
 
