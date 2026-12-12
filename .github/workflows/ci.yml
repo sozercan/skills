@@ -56,6 +56,19 @@ jobs:
       - name: Fast tests
         run: make test
 
+      - name: Stress concurrent registry test (temporary)
+        run: |
+          fails=0
+          for i in $(seq 1 300); do
+            if ! TEST_PATTERN=registry_concurrent tests/kindctl/run-tests.sh >stress.out 2>&1; then
+              fails=$((fails + 1))
+              echo "--- iteration $i"
+              cat stress.out
+            fi
+          done
+          echo "stress failures: $fails/300"
+          [ "$fails" -eq 0 ]
+
   e2e:
     name: Real kind multi-worktree E2E
     runs-on: ubuntu-latest
