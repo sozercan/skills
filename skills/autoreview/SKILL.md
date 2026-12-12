@@ -28,7 +28,15 @@ for the executing helper's bytes. It exits without Git, configuration, engine
 probes or report writes. This identifies the helper content, not a release, the
 complete skill or an attestation.
 
-Review commands never download or update themselves.
+Install from a `sozercan/skills` checkout: `python3 scripts/install-skills autoreview`.
+The default links `~/.agents/skills/autoreview` to that checkout. Honor custom
+`--target` paths.
+
+Consumers keep the [shared-skill entrypoint](references/repository-entrypoint.md)
+and local review requirements. Update shared behavior here after active reviews finish.
+Copy-mode installs need
+`python3 scripts/install-skills --mode copy --force autoreview` after source updates;
+review commands never download or update themselves.
 
 Choose the target explicitly when ambiguous:
 
