@@ -48,6 +48,30 @@ npx skills@latest add sozercan/skills --skill pr-closeout -y
 
 Add `--global` to install globally instead of project-locally, or `--agent <name>` to target a specific supported agent.
 
+### Shared install from a checkout
+
+To share one installation across every repository, clone this repo and link skills into `~/.agents/skills`:
+
+```bash
+git clone https://github.com/sozercan/skills.git
+cd skills
+python3 scripts/install-skills autoreview
+```
+
+Each selected skill becomes a symlink to this checkout, so `git pull` updates every repository that uses it. Other options:
+
+```bash
+python3 scripts/install-skills --list                     # list skills
+python3 scripts/install-skills --dry-run                  # preview without changing files
+python3 scripts/install-skills --target ~/.claude/skills  # install somewhere else
+python3 scripts/install-skills --mode copy autoreview     # copy instead of symlink
+python3 scripts/install-skills --force autoreview         # replace an existing install
+```
+
+Existing entries are skipped unless `--force` is given, and targets that contain or sit inside the source are refused. Copy-mode installs need `--mode copy --force` again after each update. The installer is taken from [`openclaw/agent-skills`](https://github.com/openclaw/agent-skills) under the MIT License (see [`skills/autoreview/README.md`](skills/autoreview/README.md#upstream-license)).
+
+Repositories that use autoreview keep only a `.agents/skills/autoreview/SKILL.md` entrypoint copied from [the repository template](skills/autoreview/references/repository-entrypoint.md), plus their own review requirements.
+
 ## Writing style
 
 These skills are meant to be practical operator guides:
