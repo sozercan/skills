@@ -56,7 +56,28 @@ jobs:
       - name: Fast tests
         run: make test
 
+      - name: Lock environment (temporary)
+        if: always()
+        run: |
+          type -a mkdir rmdir sleep
+          readlink -f "$(command -v mkdir)"
+          mkdir --version | head -1
+          uname -a
+          nproc
+          stat -f -c 'fs=%T' /tmp
+          echo "PATH=$PATH"
+          cat > race.sh <<'SH'
+          d="$1/lock"; wins=0
+          for k in $(seq 1 2000); do
+            for p in 1 2 3 4 5 6; do ( mkdir "$d" 2>/dev/null && echo win ) & done > "$1/out" ; wait
+            w=$(grep -c win "$1/out"); [ "$w" -le 1 ] || wins=$((wins + 1)); rmdir "$d" 2>/dev/null || true
+          done
+          echo "rounds with >1 mkdir winner: $wins/2000"
+          SH
+          t=$(mktemp -d); bash race.sh "$t"
+
       - name: Stress concurrent registry test (temporary)
+        if: always()
         run: |
           fails=0
           for i in $(seq 1 300); do
