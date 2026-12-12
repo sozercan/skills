@@ -301,6 +301,7 @@ current-context: %s
 
 test_registry_concurrent_writes_preserve_entries() {
   setup_fake_env
+  export KINDCTL_TRACE="$TEST_TMP/trace"
   local i pids=() failed=""
   for i in 1 2 3 4 5 6 7 8; do
     bash -c "source '$KINDCTL'; kindctl_registry_upsert n$i '$TEST_TMP/r$i' '$HOME/.kube/kind/n$i.kubeconfig' kind-n$i '' ready true" \
@@ -321,6 +322,9 @@ clusters=json.load(open(sys.argv[1]))['clusters']
 missing=[f'n{i}' for i in range(1,9) if f'n{i}' not in clusters]
 assert not missing, f"missing {missing}; registry has {sorted(clusters)}"
 PY
+  local rc=$?
+  [ "$rc" -eq 0 ] || { sort -n "$KINDCTL_TRACE" >&2; ls -la "$HOME/.kube/kind" >&2; mount | grep -E " / | /tmp " >&2; }
+  return "$rc"
 }
 
 test_lifecycle_create_setup_ready_and_no_global_config_touch() {
