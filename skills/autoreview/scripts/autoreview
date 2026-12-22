@@ -439,7 +439,7 @@ PROVIDER_CREDENTIAL_PATH_ENV_KEYS = {
 DEFAULT_MODEL_BY_ENGINE = {
     "amp": "openai/gpt-5.6-sol",
     "codex": "gpt-6.2-sol",
-    "claude": "claude-opus-5-5",
+    "claude": "claude-opus-5-6",
 }
 DEFAULT_CODEX_ACCESS_FALLBACK_MODEL = "gpt-6.1-sol"
 DOWNSTREAM_OPENAI_HTTP_PROVIDER = "autoreview_openai_http"
@@ -7951,7 +7951,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--model",
         action="append",
-        help="Model override or engine=model. Repeatable. Defaults: codex=gpt-6.2-sol with an access-only gpt-6.1-sol retry, claude=claude-opus-5-5, amp=openai/gpt-5.6-sol.",
+        help="Model override or engine=model. Repeatable. Defaults: codex=gpt-6.2-sol with an access-only gpt-6.1-sol retry, claude=claude-opus-5-6, amp=openai/gpt-5.6-sol.",
     )
     parser.add_argument("--thinking", action="append", help="Thinking/effort override or engine=level. Repeatable. Codex: none, minimal, low, medium, high, xhigh, max; gpt-6-sol and gpt-6-luna exclude minimal; gpt-6.1-sol, gpt-6-astra, gpt-6.2-sol, and gpt-6.2-astra require low through max. Claude: low, medium, high, xhigh, max. Amp: none, low, medium, high, xhigh, max. Pi: off, minimal, low, medium, high, xhigh.")
     parser.add_argument(

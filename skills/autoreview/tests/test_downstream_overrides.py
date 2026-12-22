@@ -39,7 +39,7 @@ class DownstreamOverrideTests(unittest.TestCase):
             ("gpt-6.2-sol", "gpt-6.1-sol", "high"),
         )
         self.assertIsNone(codex_no_fallback.fallback_model)
-        self.assertEqual((claude.model, claude.thinking), ("claude-opus-5-5", "high"))
+        self.assertEqual((claude.model, claude.thinking), ("claude-opus-5-6", "high"))
 
         for invalid_effort in ("none", "minimal"):
             with self.assertRaises(SystemExit):
