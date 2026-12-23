@@ -6744,13 +6744,13 @@ def codex_config_keys(args: argparse.Namespace) -> list[str]:
 
 
 CODEX_SPEEDS = ("fast", "ultrafast", "flex", "default")
-DEFAULT_CODEX_SPEED = "ultrafast"
+DEFAULT_CODEX_SPEED = "default"
 
 
 def codex_speed_override(args: argparse.Namespace) -> str | None:
     speed = getattr(args, "codex_speed", None) or os.environ.get("AUTOREVIEW_CODEX_SPEED", "").strip() or None
     if speed is None:
-        # A raw --codex-config service_tier keeps working; otherwise default to Ultrafast.
+        # A raw --codex-config service_tier keeps working; otherwise default to the standard tier.
         if "service_tier" in codex_config_keys(args):
             return None
         speed = DEFAULT_CODEX_SPEED
@@ -8786,7 +8786,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--codex-speed",
         choices=CODEX_SPEEDS,
-        help="Codex service tier: fast (priority processing), ultrafast, flex, or default. Env default: AUTOREVIEW_CODEX_SPEED. Silently standard when the model catalog does not list the tier.",
+        help="Codex service tier: fast (priority processing), ultrafast, flex, or default (standard). Defaults to default; env default: AUTOREVIEW_CODEX_SPEED. Silently standard when the model catalog does not list the tier.",
     )
     parser.add_argument("--claude-bin", type=nonblank)
     parser.add_argument("--amp-bin", type=nonblank)

@@ -24,12 +24,12 @@ produces no helper-validated machine status or helper isolation guarantees.
   install instead of widening the review filesystem profile.
 
 - Override defaults: `--engine`, `--model`, `--thinking`.
-- Codex tier: Ultrafast when active model catalog lists it; otherwise Codex silently
-  sends standard tier. GPT-6.3 Astra supports Fast but not Pro mode, Ultrafast
+- Codex tier: standard by default. `--codex-speed ultrafast` applies only when active
+  model catalog lists it; otherwise Codex silently sends standard tier. GPT-6.3 Astra supports Fast but not Pro mode, Ultrafast
   or Flex ([Batch pricing is Batch-only](https://developers.openai.com/api/docs/pricing)).
   The helper maps Ultrafast and Flex to standard for that model, including raw
   `--codex-config service_tier=...` overrides. Other raw tiers keep their value.
-- `--codex-speed fast`: priority service. `--codex-speed default`: standard tier.
+- `--codex-speed fast`: priority service. `--codex-speed default`: standard tier (the default).
 - `--codex-no-fallback`: keep the selected Codex model and initial authentication
   route. Disables all helper model retries and configured-provider rerouting,
   including the missing-login shortcut before the first attempt. An explicit
@@ -58,7 +58,7 @@ Require GPT-6.3 Astra without model fallback: select explicitly:
 - AutoReview default: `high`; no fallback from explicit Luna/Astra selection.
 - Codex `ultra`: automatic delegation; outside helper's supported effort levels.
   Deepest supported review: `max`.
-- EU data residency: `--codex-speed default`; GPT-6 fast mode unavailable there.
+- EU data residency: keep the default standard tier; GPT-6 fast mode unavailable there.
 
 See [GPT-6.1 Sol](https://developers.openai.com/api/docs/models/gpt-6.1-sol),
 [GPT-6.2 Sol](https://developers.openai.com/api/docs/models/gpt-6.2-sol),

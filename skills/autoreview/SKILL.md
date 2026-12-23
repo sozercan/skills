@@ -104,9 +104,7 @@ verified parent-relative patch; otherwise attribution stays unknown.
 Never switch review hosts after launch or to bypass missing context, isolation failures,
 slowness or rate limits. If no route is eligible, report unavailable.
 
-The helper's Codex engine defaults to **GPT-6.2 Sol (`gpt-6.2-sol`), high reasoning**, requesting Ultrafast.
-Codex 0.164.0 advertises no tier for 6.2 and sends Standard; a client and route that
-advertise Ultrafast for 6.2 use it, at Ultrafast usage rates.
+The helper's Codex engine defaults to **GPT-6.2 Sol (`gpt-6.2-sol`), high reasoning, standard service tier**.
 Codex 0.164.0 with a ChatGPT sign-in refuses 6.2 as `not supported when using Codex with
 a ChatGPT account`; that refusal also marks other models an account cannot use there.
 It retries GPT-6.1 Sol (`gpt-6.1-sol`) once only for account-access failure, including that
@@ -121,8 +119,8 @@ selection and native recovery within the same route remain unchanged; failure
 stays `reviewer_unavailable`. Defaults remain unchanged when the flag is absent.
 An effort-only override keeps the model. `--engine`, `--model`, and `--thinking`
 override defaults; per-engine environment overrides use `AUTOREVIEW_<ENGINE>_*`.
-Ultrafast requires model-catalog support, otherwise Codex sends the standard tier.
-`--codex-speed fast` selects priority; `default` selects standard. A raw
+`--codex-speed fast` selects priority. `ultrafast` is opt-in, bills at Ultrafast usage
+rates and needs model-catalog support, otherwise Codex sends the standard tier. A raw
 `--codex-config service_tier=...` retains its value except that GPT-6.3 Astra
 uses standard instead of Ultrafast or Flex.
 

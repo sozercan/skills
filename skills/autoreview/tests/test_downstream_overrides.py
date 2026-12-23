@@ -44,6 +44,18 @@ class DownstreamOverrideTests(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 self.reviewer_for("--thinking", invalid_effort)
 
+    def test_codex_speed_defaults_to_standard_tier(self) -> None:
+        for args, env, expected in (
+            ((), {}, 'service_tier="default"'),
+            (("--codex-speed", "ultrafast"), {}, 'service_tier="ultrafast"'),
+            ((), {"AUTOREVIEW_CODEX_SPEED": "fast"}, 'service_tier="fast"'),
+            (("--codex-config", 'service_tier="flex"'), {}, None),
+        ):
+            with self.subTest(args=args, env=env):
+                reviewer = self.reviewer_for(*args)
+                with mock.patch.dict(os.environ, env, clear=True):
+                    self.assertEqual(AUTOREVIEW.codex_speed_override(reviewer), expected)
+
     def test_only_external_codex_base_url_uses_http_provider(self) -> None:
         with tempfile.TemporaryDirectory() as tempdir:
             root = Path(tempdir)

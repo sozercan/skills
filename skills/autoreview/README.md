@@ -1,6 +1,6 @@
 # Autoreview
 
-This directory tracks the OpenClaw `autoreview` runtime with three narrow downstream behavior overrides.
+This directory tracks the OpenClaw `autoreview` runtime with four narrow downstream behavior overrides.
 
 ## Upstream
 
@@ -14,6 +14,7 @@ The vendored runtime starts from that snapshot and carries only the behavior ove
 ## Local differences
 
 - Codex defaults to `high` reasoning instead of upstream's `medium`. The `gpt-6.2-sol` model and its access-only `gpt-6.1-sol` fallback now match upstream.
+- Codex defaults to the standard service tier instead of upstream's Ultrafast. `--codex-speed ultrafast` or `AUTOREVIEW_CODEX_SPEED` still opts in.
 - Claude defaults to `claude-opus-5-6` with `high` reasoning (used only when explicitly requested or Codex is unavailable) instead of upstream's `claude-fable-5` default.
 - Codex preserves `openai_base_url` from an external `CODEX_HOME/config.toml`, passes it through an internal OpenAI-compatible provider (`autoreview_openai_http`) with WebSocket transport disabled because isolated runs use `--ignore-user-config`, and excludes that internal provider from upstream's `command_auth` detection in `run_codex` so normal `auth.json`/keyring credentials and diagnostics remain intact. Configured providers that reuse that reserved name are refused, so a command-auth route can't be mistaken for it.
 - The macOS shared-scratch error and `SKILL.md` say to point `TMPDIR` at a private directory instead of unsetting it, because Python falls back to `/tmp` when it is unset. This changes wording only.
@@ -23,7 +24,7 @@ No other runtime behavior is intentionally changed.
 
 ## Packaging
 
-The upstream test suites, fixtures, `scripts/measure_capture.py` benchmark, and optional `scripts/test-review-harness*` live-provider wrappers (including instruction replay) are omitted. `scripts/autoreview` does not depend on them. A small downstream test covers only the three local behavior overrides.
+The upstream test suites, fixtures, `scripts/measure_capture.py` benchmark, and optional `scripts/test-review-harness*` live-provider wrappers (including instruction replay) are omitted. `scripts/autoreview` does not depend on them. A small downstream test covers only the four local behavior overrides.
 
 The repository-level `scripts/install-skills` launcher, its Node.js implementation `scripts/install-skills.cjs`, and the `scripts/install-skills.test.py` suite are taken from the same upstream repository at commit [`f81a09e`](https://github.com/openclaw/agent-skills/tree/f81a09e/scripts). The test omits the `.release-version` assertions because this repository has no release marker, and the `team-handoff` test because that skill is not included here.
 
