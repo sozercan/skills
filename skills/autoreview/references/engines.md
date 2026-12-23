@@ -10,11 +10,13 @@ it is not `--engine copilot`, does not inherit Codex CLI flags/defaults, and
 produces no helper-validated machine status or helper isolation guarantees.
 
 - Defaults + engine-selection policy: [SKILL.md](../SKILL.md#engines).
-- Explicit `gpt-6.2-sol`: same access-only `gpt-6.1-sol` retry.
+- Built-in default: access-only `gpt-6.1-sol` retry.
+  Explicit `gpt-6.2-sol`: no model retry.
+  Explicit `gpt-6.1-sol`: access-only `gpt-6-sol` retry.
   Explicit `gpt-6-sol`: access-only `gpt-6-luna` retry.
 - Other explicit models, including Luna/Astra: no model fallback.
 - Explicit `gpt-5.6-sol`: access-only `gpt-5.6-terra` retry.
-- GPT-6.1 Sol and GPT-6.2 Sol/Astra reject `none`/`minimal` effort before review preparation;
+- GPT-6 Astra, GPT-6.1 Sol, GPT-6.2 Sol/Astra and GPT-6.3 Astra reject `none`/`minimal` effort before review preparation;
   GPT-6 Sol/Luna reject `minimal`. Effort-only override keeps default model.
 - Honor explicit user engine/model choices. No automatic fallback between engines.
 - On Linux, preflight also runs the selected Codex installation inside its tool
@@ -23,7 +25,10 @@ produces no helper-validated machine status or helper isolation guarantees.
 
 - Override defaults: `--engine`, `--model`, `--thinking`.
 - Codex tier: Ultrafast when active model catalog lists it; otherwise Codex silently
-  sends standard tier. Raw `--codex-config service_tier=...` keeps its value.
+  sends standard tier. GPT-6.3 Astra supports Fast but not Pro mode, Ultrafast
+  or Flex ([Batch pricing is Batch-only](https://developers.openai.com/api/docs/pricing)).
+  The helper maps Ultrafast and Flex to standard for that model, including raw
+  `--codex-config service_tier=...` overrides. Other raw tiers keep their value.
 - `--codex-speed fast`: priority service. `--codex-speed default`: standard tier.
 - `--codex-no-fallback`: keep the selected Codex model and initial authentication
   route. Disables all helper model retries and configured-provider rerouting,
@@ -42,14 +47,13 @@ produces no helper-validated machine status or helper isolation guarantees.
 - Per-engine environment overrides: `AUTOREVIEW_<ENGINE>_*`.
 
 Account cannot access Sol/Luna: pin available model.
-Require GPT-6 Astra without model fallback: select explicitly:
+Require GPT-6.3 Astra without model fallback: select explicitly:
 
 ```bash
-"$AUTOREVIEW" --mode local --model gpt-6-astra --thinking high
+"$AUTOREVIEW" --mode local --model gpt-6.3-astra --thinking high
 ```
 
-- GPT-6.1 Sol, GPT-6 Astra, and GPT-6.2 Sol/Astra: `low`, `medium`, `high`, `xhigh`, `max`;
-  neither supports `none`/`minimal`.
+- GPT-6.1 Sol, GPT-6 Astra, GPT-6.2 Sol/Astra and GPT-6.3 Astra: `low`, `medium`, `high`, `xhigh`, `max`.
 - GPT-6 Sol + Luna: additionally support `none`, never `minimal`.
 - AutoReview default: `high`; no fallback from explicit Luna/Astra selection.
 - Codex `ultra`: automatic delegation; outside helper's supported effort levels.
@@ -59,6 +63,7 @@ Require GPT-6 Astra without model fallback: select explicitly:
 See [GPT-6.1 Sol](https://developers.openai.com/api/docs/models/gpt-6.1-sol),
 [GPT-6.2 Sol](https://developers.openai.com/api/docs/models/gpt-6.2-sol),
 [GPT-6.2 Astra](https://developers.openai.com/api/docs/models/gpt-6.2-astra),
+[GPT-6.3 Astra](https://developers.openai.com/api/docs/models/gpt-6.3-astra),
 [GPT-6 Sol](https://developers.openai.com/api/docs/models/gpt-6-sol), and
 [GPT-6 Luna](https://developers.openai.com/api/docs/models/gpt-6-luna) model docs
 and [Codex reasoning modes](https://learn.chatgpt.com/docs/models#know-when-to-use-max-or-ultra).
@@ -66,11 +71,22 @@ and [Codex reasoning modes](https://learn.chatgpt.com/docs/models#know-when-to-u
 Default: ChatGPT subscription; preserve user authentication settings and any
 `openai_base_url` from an external `CODEX_HOME/config.toml` (routed through an
 isolated OpenAI-compatible provider with WebSocket transport disabled).
+File authentication requires permission to create a symlink in the private
+runtime home (on Windows, enable Developer Mode or grant symlink permission).
+The link lets Codex atomically save sign-ins and refreshed credentials to the
+operator's original file. If creating it fails, review stops; hard links and
+credential copies cannot preserve that behavior. Keyring and `auto` stores keep
+their existing behavior. This does not remove hard links left by older interrupted
+reviews; remove only the stale review's runtime directory after verifying it is
+no longer in use.
 Live authentication failure → stop attempt fast; retry pass once on operator's
 validated configured named command-auth route, including context + catalogue.
+The subscription refusing a model for ChatGPT sign-in (`not supported when using
+Codex with a ChatGPT account`, as for GPT-6.2 Sol on Codex 0.164.0) takes the same
+one-time retry with the same model; the access retry still applies on that route.
 Definite credential failure → immediate stop; generic auth failure → stop after
 3 lines within 60s. Single 401: allow Codex's reload/refresh recovery.
-Explicit provider / non-auth failure / no valid configured route: no auth fallback.
+Explicit provider / other failures / no valid configured route: no route fallback.
 Profile settings remain ignored. Force configured route before subscription attempt:
 
 ```bash
@@ -80,9 +96,7 @@ Profile settings remain ignored. Force configured route before subscription atte
 - Selector must match `model_provider` in operator's external `CODEX_HOME/config.toml`.
   Accepts one bare or simply quoted identifier; overrides cannot supply provider
   definitions or other capabilities.
-- Projection requires Python 3.11 or `tomli`; default auth-only operation keeps
-  existing fallback parser.
-
+- Provider discovery and projection use Python 3.11’s standard library `tomllib`.
 - Selected route must use an absolute `https` base URL with a host and no userinfo,
   query, or fragment (including empty `?`/`#`). OpenAI-compatible Responses gateways
   are supported; `http` is refused, including loopback. The configured URL is
@@ -123,7 +137,7 @@ Profile settings remain ignored. Force configured route before subscription atte
   must be user-owned, external to the reviewed repository, with no group/world
   writable ancestry (root-owned sticky temporary ancestors are allowed).
   Repository-owned symlink provenance and multiply linked config files are refused.
-  Requires Python 3.11 or `tomli`. Windows hostname selection fails closed because
+  Windows hostname selection fails closed because
   this ownership check does not attest Windows ACLs; existing routes are unchanged.
 - Selects from all top-level named provider definitions, independently of the
   active `model_provider`. Exactly one definition must match. Case, IDNA DNS names

@@ -13,14 +13,14 @@ description: Structured code review through the shared sozercan/skills installat
 - Repository entrypoint contains no review implementation.
 
 - Skill missing: clone `https://github.com/sozercan/skills`, or `git pull` an
-  existing checkout (older checkouts lack `scripts/install-skills`);
-  run `python3 scripts/install-skills autoreview` from checkout.
+  existing checkout (older checkouts lack `scripts/install-skills.cjs`);
+  run `node scripts/install-skills.cjs autoreview` from checkout.
 - Installed link present but `SKILL.md` missing (moved or deleted checkout):
   rerun with `--force` to replace that link; the installer otherwise skips it.
-- Windows: use `python`. Symlinks unavailable: `--mode copy` available.
+- On Windows, add `--mode copy` if directory symlinks are unavailable.
 - Can't install: report the review as unavailable; don't skip it silently.
 
-- Run shared `scripts/autoreview` helper with Python 3 from reviewed repository;
+- Run shared `scripts/autoreview` helper as an executable from reviewed repository;
   preserve working directory. Follow repository review requirements + canonical skill.
 - Codex CLI unavailable: follow the canonical skill's Copilot subagent route,
   preferring an accessible Codex model or a comparable model. Preserve repository

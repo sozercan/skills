@@ -15,6 +15,7 @@ test: install-skills-test autoreview-test kindctl-test
 test-integration: kindctl-test-integration
 
 install-skills-lint:
+	node --check scripts/install-skills.cjs
 	$(PYTHON) -m py_compile scripts/install-skills scripts/install-skills.test.py
 
 install-skills-test: install-skills-lint
