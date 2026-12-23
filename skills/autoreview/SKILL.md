@@ -97,7 +97,7 @@ verified parent-relative patch; otherwise attribution stays unknown.
   Honor explicit engine/model choices and environment settings.
 - When Codex CLI is unavailable, Copilot users may select an independent
   [subagent review](#copilot-subagent-review) before launch.
-- Use Claude (`claude-opus-5-5`, high reasoning) only when requested or Codex is unavailable; explain why.
+- Use Claude (`claude-opus-5-6`, high reasoning) only when requested or Codex is unavailable; explain why.
 
 Never switch review hosts after launch or to bypass missing context, isolation failures,
 slowness or rate limits. If no route is eligible, report unavailable.
