@@ -20,6 +20,9 @@ description: Structured code review through the shared sozercan/skills installat
 - On Windows, add `--mode copy` if directory symlinks are unavailable.
 - Can't install: report the review as unavailable; don't skip it silently.
 
+- On unfamiliar installations, check the helper's `--help` for required flags.
+  If one is missing, update the shared installation when authorized or report
+  the mismatch. Preserve the requested scope, severity and engine settings.
 - Run shared `scripts/autoreview` helper as an executable from reviewed repository;
   preserve working directory. Follow repository review requirements + canonical skill.
 - Codex CLI unavailable: follow the canonical skill's Copilot subagent route,
